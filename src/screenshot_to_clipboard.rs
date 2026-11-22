@@ -139,9 +139,15 @@ pub fn is_flavor_supported(flavor: &DataFlavor) -> bool {
 }
 
 /// Upstream macOS flow: the mixin injects after the file is saved and
-/// hands the absolute path to MacOSCompat.doCopyMacOS.
-pub fn handle_saved_file_macos(path: &str, is_mac: bool, pasteboard: &mut dyn macos_compat::Pasteboard) {
-    macos_compat::do_copy_mac_os(path, is_mac, pasteboard);
+/// hands the absolute path to MacOSCompat.doCopyMacOS. The Result
+/// propagates so the wiring slice can log the upstream error text the
+/// way doCopyMacOS's caller does upstream.
+pub fn handle_saved_file_macos(
+    path: &str,
+    is_mac: bool,
+    pasteboard: &mut dyn macos_compat::Pasteboard,
+) -> Result<(), &'static str> {
+    macos_compat::do_copy_mac_os(path, is_mac, pasteboard)
 }
 
 #[cfg(test)]
